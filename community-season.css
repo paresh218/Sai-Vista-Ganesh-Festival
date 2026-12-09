@@ -28,8 +28,29 @@ body[data-view="main"]:has(#home:not([hidden])) #noticeBar{display:none}
 
 @media(max-width:900px){.mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
 
-.marathon-archive-media {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin-block:1rem 2rem}
-.marathon-archive-media>section {min-width:0;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+#marathonThanks.marathon-recap {
+  padding: clamp(1.2rem, 4vw, 3rem);
+  background: #102542;
+  color: #fff7eb;
+  border-radius: var(--radius);
+}
+#marathonThanks :is(h2,h3,p) {color: inherit}
+.marathon-recap-intro {max-width: 49rem;border-inline-start: 4px solid #ffb260;padding-inline-start: clamp(.8rem,2vw,1.5rem)}
+.marathon-recap-intro>span {color:#ffcd99;font-weight:700}
+.marathon-recap-intro h2 {font-size:clamp(1.8rem,4.5vw,3.9rem);line-height:1.04;margin-block:.45rem .75rem}
+.marathon-recap-media {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(1rem,3vw,2rem);align-items:start;margin-block:1.75rem 1rem}
+.marathon-recap-film h3,.marathon-recap-photos h3 {margin:0 0 .7rem;font-size:1.3rem}
+#marathonVideo {overflow:hidden;border-radius:.65rem;background:#060e1b}
+.marathon-recap-caption {font-size:.875rem;margin-block:.65rem 0}
+.marathon-recap-photos {overflow:hidden;background:#fff3dd;color:#102542;border-radius:.65rem}
+.marathon-recap-photos img {display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.marathon-recap-photos>div {padding:1rem}
+#openMarathonPhotos {background:#102542;color:#fff7eb;border-color:#102542;min-height:44px}
+#openMarathonPhotos:focus-visible,.marathon-recap-archive:focus-visible {outline:3px solid #e7872e;outline-offset:3px}
+#marathonThanks .marathon-recap-archive {display:inline-flex;align-items:center;gap:.5rem;min-height:44px;color:#ffcd99;text-underline-offset:.2em}
+@media (max-width: 700px) {
+  .marathon-recap-media {grid-template-columns:minmax(0,1fr)}
+}
 #marathonPhotosDialog {box-sizing:border-box;width:min(62rem,96vw);max-width:none;max-height:94dvh;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
 #marathonPhotosDialog header {display:flex;align-items:center;justify-content:space-between;gap:1rem}
 #marathonPhotosDialog::backdrop {background:rgb(0 0 0 / .65)}

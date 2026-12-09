@@ -2,7 +2,7 @@
 <html lang="en" class="guest-mode">
 <head>
   <meta charset="UTF-8">
-  <meta name="site-release" content="2026-12-09-marathon-archive-videos-2">
+  <meta name="site-release" content="2026-12-09-marathon-home-recap-3">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Community events at Sai Vista Society in Rahatani, PCMC, Pune. Explore the 2026 3K and 5K marathon, festival celebrations and committee information.">
   <meta name="theme-color" content="#302635">
@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="responsive-refinement.css">
     <link rel="stylesheet" href="garba-special.css?v=119">
     <link rel="stylesheet" href="player-modern.css?v=123">
-  <link rel="stylesheet" href="community-season.css?v=7">
+  <link rel="stylesheet" href="community-season.css?v=8">
   <link rel="stylesheet" href="marathon-registration.css?v=8">
   <link rel="stylesheet" href="marathon-3d.css?v=2">
   <link rel="stylesheet" href="marathon-route.css?v=3">
@@ -117,10 +117,28 @@
 
     <div class="community-intro"><div><span class="community-wordmark">SAI VISTA CULTURAL COMMITTEE</span><h2>Your community, in one place.</h2><p>Sai Vista Cultural Committee brings neighbours, families and friends together at Sai Vista Society in Rahatani, Pimpri-Chinchwad (PCMC), Pune. Explore the Sai Vista Marathon, Ganesh Festival and Navratri celebrations. Sign in for registration and verified-resident services.</p></div><nav class="community-jumps" aria-label="Community highlights"><a href="#marathonMyEntries"><span>01</span> What’s next <b aria-hidden="true">↗</b></a><a href="#navratriVideo"><span>02</span> Our memories <b aria-hidden="true">↗</b></a><a href="#accounts"><span>03</span> Community accounts <b aria-hidden="true">↗</b></a></nav></div>
     <main id="mainContent" tabindex="-1">
-        <section id="marathonThanks" class="section community-thanks" aria-labelledby="marathonThanksTitle">
-          <h2 id="marathonThanksTitle">Thank you, Sai Vista Marathon participants!</h2>
-          <p>Thank you to everyone who ran, walked and cheered at the Sai Vista Marathon. Your energy made race day special. We’re grateful to our volunteers and supporters for making it possible.</p>
-          <a class="btn btn-dark" href="#marathonArchive">Explore the marathon archive</a>
+        <section id="marathonThanks" class="section marathon-recap" aria-labelledby="marathonThanksTitle">
+          <div class="marathon-recap-intro">
+            <span>29 November 2026 · Sai Vista Marathon</span>
+            <h2 id="marathonThanksTitle">Thank you, Sai Vista Marathon participants!</h2>
+            <p>To everyone who ran, walked, cheered or volunteered, thank you for making race day ours to remember.</p>
+          </div>
+          <div class="marathon-recap-media">
+            <section class="marathon-recap-film" aria-labelledby="marathonVideoTitle">
+              <h3 id="marathonVideoTitle">Race-day film</h3>
+              <p id="marathonVideoPlaceholder">The marathon video player is loading.</p>
+              <div id="marathonVideo" data-video-id="JaDC38TFr8w" data-next-video-id="8z3DgoqAYqI" hidden></div>
+              <p class="marathon-recap-caption">Part 2 follows Part 1 in the same player.</p>
+            </section>
+            <section class="marathon-recap-photos" aria-labelledby="marathonPhotosTitle">
+              <img src="assets/marathon-2026-hero.webp" width="1170" height="700" alt="" loading="lazy">
+              <div>
+                <h3 id="marathonPhotosTitle">Race day in photos</h3>
+                <button id="openMarathonPhotos" class="btn btn-outline" type="button" aria-haspopup="dialog" aria-controls="marathonPhotosDialog">View the photo gallery</button>
+              </div>
+            </section>
+          </div>
+          <a class="marathon-recap-archive" href="#marathonArchive">BIB lookup, schedule and route maps <span aria-hidden="true">→</span></a>
         </section>
 
         <section id="navratriVideo" class="section private-video-banner" aria-labelledby="navratriVideoTitle">
@@ -611,17 +629,6 @@ https://saivistaculturalcommittee.in
         <section id="marathonArchive" class="section alt-section" aria-labelledby="marathonArchiveTitle">
           <div class="section-heading"><h2 id="marathonArchiveTitle">Sai Vista Marathon 2026 Archive</h2></div>
           <p>Race-day registration was limited to registered participants. Race kit collection closed at the end of the scheduled collection window.</p>
-          <div class="marathon-archive-media">
-            <section aria-labelledby="marathonPhotosTitle">
-              <h3 id="marathonPhotosTitle">Marathon photos</h3>
-              <button id="openMarathonPhotos" class="btn btn-dark" type="button" aria-haspopup="dialog" aria-controls="marathonPhotosDialog">View photos</button>
-            </section>
-            <section aria-labelledby="marathonVideoTitle">
-              <h3 id="marathonVideoTitle">Marathon video</h3>
-              <p id="marathonVideoPlaceholder">The marathon video player is loading.</p>
-              <div id="marathonVideo" data-video-id="JaDC38TFr8w" data-next-video-id="8z3DgoqAYqI" hidden></div>
-            </section>
-          </div>
         <div role="region" id="marathonMyEntries" class="section marathon-my-entries" aria-labelledby="marathonMyEntriesTitle"><h2 id="marathonMyEntriesTitle">Marathon entry lookup</h2>
           <form id="marathonPublicLookup" class="marathon-entry-search">
             <label for="marathonPublicQuery">BIB number</label>

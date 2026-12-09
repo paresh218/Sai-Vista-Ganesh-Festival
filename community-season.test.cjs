@@ -60,6 +60,12 @@ test('marathon archive handles nested links and opens the photo gallery only on 
  assert.equal(d.body.dataset.view,'marathonArchive');
  assert.equal(d.getElementById('marathonThanks').hidden,true);
  assert.equal(d.querySelector('#marathonArchive .archive-switcher a[aria-current]').hash,'#marathonArchive');
+ assert.equal(d.querySelector('#marathonArchive #marathonVideo, #marathonArchive #openMarathonPhotos'),null);
+ d.querySelector('.view-back[href="#home"]').click();
+ assert.equal(d.getElementById('marathonArchive').hidden,true);
+ assert.equal(d.getElementById('marathonThanks').hidden,false);
+ assert.ok(d.querySelector('#marathonThanks #marathonVideo'));
+ assert.ok(d.querySelector('#marathonThanks #openMarathonPhotos'));
  const dialog=d.getElementById('marathonPhotosDialog'),frame=dialog.querySelector('iframe');
  assert.equal(frame.hasAttribute('src'),false);
  d.getElementById('openMarathonPhotos').click();
@@ -74,7 +80,4 @@ test('marathon archive handles nested links and opens the photo gallery only on 
  assert.equal(video.pathname,'/embed/JaDC38TFr8w');
  assert.equal(video.searchParams.get('playlist'),'8z3DgoqAYqI');
  assert.equal(d.getElementById('marathonVideoPlaceholder').hidden,true);
- d.querySelector('.view-back[href="#home"]').click();
- assert.equal(d.getElementById('marathonArchive').hidden,true);
- assert.equal(d.getElementById('marathonThanks').hidden,false);
 });
