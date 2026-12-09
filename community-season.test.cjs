@@ -86,5 +86,13 @@ test('marathon archive handles nested links and opens the photo gallery only on 
  const second=new URL(players[0].src);
  assert.equal(second.pathname,'/embed/8z3DgoqAYqI');
  assert.equal(second.searchParams.get('autoplay'),'1');
+ const part1=d.getElementById('playMarathonPart1');
+ assert.equal(part1.hidden,false);
+ part1.click();
+ assert.equal(d.querySelector('#marathonVideo iframe'),players[0]);
+ const first=new URL(players[0].src);
+ assert.equal(first.pathname,'/embed/JaDC38TFr8w');
+ assert.equal(first.searchParams.get('playlist'),'8z3DgoqAYqI');
+ assert.doesNotMatch(d.querySelector('.marathon-recap-film').textContent,/Part 2 follows Part 1 automatically/);
  assert.equal(d.getElementById('marathonVideoPlaceholder').hidden,true);
 });

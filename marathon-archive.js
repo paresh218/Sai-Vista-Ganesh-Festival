@@ -32,6 +32,13 @@
     });
   }
   player.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + params;
+  const part1 = document.getElementById('playMarathonPart1');
+  part1.hidden = false;
+  part1.addEventListener('click', () => {
+    const firstPart = new URL('https://www.youtube-nocookie.com/embed/' + id + '?' + params);
+    firstPart.searchParams.set('autoplay', '1');
+    player.src = firstPart.href;
+  });
   player.allow = 'autoplay';
   player.loading = 'lazy';
   player.allowFullscreen = true;
