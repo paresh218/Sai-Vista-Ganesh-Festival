@@ -395,3 +395,38 @@ test('public lookup accepts only exact bib and returns only confirmed race field
   assert.equal(lookup('98765').ok, false);
   assert.doesNotMatch(JSON.stringify(lookup('3001')), /medical note|email|9876543210/);
 });
+
+test('marathon feedback publishes approved text only and keeps reactions account-scoped', () => {
+  const s = service();
+  const tabs = new Map();
+  s.ctx.marathonAccountIdentity = ({token}) => {
+    if (token !== 'valid') throw Error('Please sign in.');
+    return 'runner@example.test';
+  };
+  s.ctx.SpreadsheetApp.openById = () => ({
+    getSheetByName: name => tabs.get(name),
+    insertSheet(name) {
+      const records = [];
+      const tab = {records, setFrozenRows(){}, appendRow(row){records.push(row);},
+        getLastRow:()=>records.length, getLastColumn:()=>records[0].length,
+        getRange:(row,col)=>({getValues:()=>records.slice(row-1),setValue(value){records[row-1][col-1]=value;}})};
+      tabs.set(name,tab);
+      return tab;
+    }
+  });
+  const post = data => s.ctx.doPost({parameter:{payload:JSON.stringify(data)}});
+  const draft = {action:'marathon-feedback-comment',name:'Runner',text:'Great race!',consent:true,requestId:'00000000-0000-4000-8000-000000000001'};
+  assert.equal(post(draft).ok,false);
+  assert.equal(post({...draft,token:'valid'}).pending,true);
+  assert.equal(post({...draft,token:'valid'}).pending,true);
+  const rows = tabs.get('Marathon feedback comments').records;
+  assert.equal(rows.length,2);
+  assert.deepEqual(post({action:'marathon-feedback'}).comments,[]);
+  rows[1][3]='APPROVED';
+  assert.deepEqual(post({action:'marathon-feedback'}).comments,[{name:'Runner',text:'Great race!'}]);
+  assert.equal(post({action:'marathon-feedback-like',token:'valid',liked:true}).likes,1);
+  assert.equal(post({action:'marathon-feedback-like',token:'valid',liked:true}).likes,1);
+  assert.equal(post({action:'marathon-feedback'}).liked,false);
+  assert.equal(post({action:'marathon-feedback',token:'valid'}).liked,true);
+  assert.equal(post({action:'marathon-feedback-like',token:'valid',liked:false}).likes,0);
+});

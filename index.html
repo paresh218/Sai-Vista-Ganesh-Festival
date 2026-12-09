@@ -2,7 +2,7 @@
 <html lang="en" class="guest-mode">
 <head>
   <meta charset="UTF-8">
-  <meta name="site-release" content="2026-12-09-marathon-photo-viewer-7">
+  <meta name="site-release" content="2026-12-09-marathon-feedback-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Community events at Sai Vista Society in Rahatani, PCMC, Pune. Explore the 2026 3K and 5K marathon, festival celebrations and committee information.">
   <meta name="theme-color" content="#302635">
@@ -136,10 +136,29 @@
               <div>
                 <h3 id="marathonPhotosTitle">Race day in photos</h3>
                 <button id="openMarathonPhotos" class="btn btn-outline" type="button" aria-haspopup="dialog" aria-controls="marathonPhotosDialog">View the photo gallery</button>
+                <p><a href="#marathonFeedback">Share marathon feedback</a></p>
               </div>
             </section>
           </div>
           <a class="marathon-recap-archive" href="#marathonArchive">BIB lookup, schedule and route maps <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section id="marathonFeedback" class="section" aria-labelledby="marathonFeedbackTitle">
+          <div class="section-heading"><h2 id="marathonFeedbackTitle">Marathon feedback</h2>
+            <p>Tell us what you enjoyed or what we can improve for the next run.</p>
+          </div>
+          <button id="marathonFeedbackLike" class="btn btn-outline" type="button" aria-pressed="false">Like</button>
+          <span id="marathonFeedbackLikes" aria-live="polite"></span>
+          <form id="marathonFeedbackForm" class="form-card">
+            <label for="marathonFeedbackName">Name (optional)</label>
+            <input id="marathonFeedbackName" name="name" type="text" maxlength="80" autocomplete="name">
+            <label for="marathonFeedbackText">Comment or compliment</label>
+            <textarea id="marathonFeedbackText" name="text" required maxlength="300" rows="3"></textarea>
+            <label><input name="consent" type="checkbox" required> You may publish my feedback and optional name after review.</label>
+            <button class="btn btn-dark" type="submit">Submit feedback</button>
+          </form>
+          <p id="marathonFeedbackStatus" role="status">Sign in to like or post feedback. Approved comments are visible to everyone.</p>
+          <div id="marathonFeedbackComments" aria-live="polite"></div>
         </section>
 
         <section id="navratriVideo" class="section private-video-banner" aria-labelledby="navratriVideoTitle">
@@ -826,6 +845,7 @@ https://saivistaculturalcommittee.in
     </dialog>
     <script src="community-season.js?v=6"></script>
     <script src="marathon-archive.js?v=4" defer></script>
+    <script src="marathon-feedback.js" defer></script>
     <script src="assets/vendor/motion-14.7.1.js" defer></script>
     <script src="assets/marathon-model-v9.js" defer></script>
     <script src="marathon-registration-config.js?v=2" defer></script>

@@ -21,6 +21,10 @@ function doPost(e){
     const raw=e&&e.parameter&&e.parameter.payload;
     if(!raw||raw.length>4210000)throw Error('Invalid entry request.');
     const data=JSON.parse(raw);
+    if(['marathon-feedback','marathon-feedback-like','marathon-feedback-comment'].includes(data.action)){
+      if(raw.length>4096)throw Error('Invalid feedback request.');
+      return marathonJson(marathonFeedback(data));
+    }
     if(data.action==='marathon-public-photos') return marathonJson(marathonPublicPhotos());
     if(data.action==='marathon-public-lookup'){
       if(raw.length>512)throw Error('Invalid lookup request.');
@@ -226,4 +230,59 @@ function setupMarathonRegistration(){
 // Run from the editor when enabling private entry access; granular consent may omit this scope.
 function authorizeMarathonAccountAccess(){
   return UrlFetchApp.fetch('https://script.google.com/macros/s/AKfycbxXf8vcp2d6xxsMx_11VM_7PRTNVNunsH8Eb9ArTFf_Fc3rQyH0KbMPY0IwDHnfmhtaeA/exec',{muteHttpExceptions:true}).getResponseCode();
+}
+
+
+function marathonFeedback(data) {
+  const reading = data.action === 'marathon-feedback';
+  const liking = data.action === 'marathon-feedback-like';
+  const email = reading && !data.token ? '' : marathonAccountIdentity(data);
+  const owner = email ? marathonDigest('marathon-feedback|' + email) : '';
+  const book = SpreadsheetApp.openById(marathonProperties().getProperty('MARATHON_SPREADSHEET_ID'));
+  let likes = book.getSheetByName('Marathon feedback likes');
+  let comments = book.getSheetByName('Marathon feedback comments');
+  const rows = sheet => sheet && sheet.getLastRow() > 1
+    ? sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues() : [];
+  const result = () => {
+    const reactions = rows(likes);
+    return {ok:true, likes:reactions.filter(row => row[1] === true).length,
+      liked:!!owner && reactions.some(row => row[0] === owner && row[1] === true),
+      comments:rows(comments).filter(row => String(row[3]).trim().toUpperCase() === 'APPROVED')
+        .slice(-50).reverse().map(row => ({name:marathonText(row[2]) || 'Anonymous',text:marathonText(row[1])}))};
+  };
+  if(reading) return result();
+  const text = typeof data.text === 'string' ? data.text.trim() : '';
+  const name = typeof data.name === 'string' ? data.name.trim() : '';
+  if(liking ? typeof data.liked !== 'boolean' :
+    !text || text.length > 300 || name.length > 80 || /[@\u0000-\u001f\u007f]/.test(name) ||
+    data.consent !== true || !/^[a-f0-9-]{36}$/i.test(data.requestId || '')){
+    throw Error('Enter up to 300 characters and agree to publication after review.');
+  }
+  const lock = LockService.getScriptLock();
+  if(!lock.tryLock(5000)) throw Error('Please try again shortly.');
+  try {
+    const create = (tab, headers) => {
+      const sheet = book.insertSheet(tab);
+      sheet.appendRow(headers);
+      sheet.setFrozenRows(1);
+      return sheet;
+    };
+    if(liking){
+      if(!likes) likes = book.getSheetByName('Marathon feedback likes') ||
+        create('Marathon feedback likes', ['Private account reference','Liked']);
+      const index = rows(likes).findIndex(row => row[0] === owner);
+      if(index < 0) { if(data.liked) likes.appendRow([owner,true]); }
+      else likes.getRange(index + 2,2).setValue(data.liked);
+      SpreadsheetApp.flush();
+      return {ok:true,liked:data.liked,likes:rows(likes).filter(row => row[1] === true).length};
+    }
+    if(!comments) comments = book.getSheetByName('Marathon feedback comments') ||
+      create('Marathon feedback comments', ['Private account reference','Comment','Public name','Status','Submitted at','Request reference']);
+    const now = Date.now(), entries = rows(comments);
+    if(entries.some(row => row[0] === owner && row[5] === data.requestId)) return {ok:true,pending:true};
+    const recent = entries.filter(row => row[0] === owner && now - new Date(row[4]).getTime() < 86400000);
+    if(recent.length >= 3 || recent.some(row => now - new Date(row[4]).getTime() < 60000)) throw Error('Please wait before posting again. Limit: three comments per day.');
+    comments.appendRow([owner,marathonSafe(text),marathonSafe(name),'PENDING',new Date(now),data.requestId]);
+    return {ok:true,pending:true};
+  } finally { lock.releaseLock(); }
 }
