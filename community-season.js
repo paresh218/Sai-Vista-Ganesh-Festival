@@ -24,11 +24,11 @@
       contents.append(card);
     }
   });
-  for (const section of [archive, document.getElementById('archive')]) {
+  for (const section of [archive, document.getElementById('archive'), document.getElementById('marathonArchive')].filter(Boolean)) {
     const tabs = document.createElement('nav');
     tabs.className = 'archive-switcher';
     tabs.setAttribute('aria-label', 'Festival archives');
-    for (const [id, label] of [['navratriArchive','Navratri 2026'],['archive','Ganesh Festival 2026']]) {
+    for (const [id, label] of [['navratriArchive','Navratri 2026'],['archive','Ganesh Festival 2026'],['marathonArchive','Marathon 2026']]) {
       const link = document.createElement('a');
       link.href = '#' + id; link.textContent = label;
       tabs.append(link);

@@ -33,9 +33,9 @@ test('Navratri archive is a separate view and nested links select the right fest
  dom.window.close();
 });
 
-test('confirmed marathon replaces interest promotion and leads the main content',()=>{
+test('marathon race content lives in its own archive',()=>{
  const dom=page(),w=dom.window,d=w.document;
- const banner=d.getElementById('marathonInterest');assert.equal(d.querySelector('main').firstElementChild.id,'marathonMyEntries');assert.match(banner.textContent,/29 NOVEMBER 2026/);assert.equal(d.querySelector('[data-marathon-open], #marathonSizeCharts'),null);assert.equal(d.querySelectorAll('[data-interest-open]').length,0);assert.equal(d.getElementById('marathonInterestDialog'),null);assert.ok(d.querySelector('.mobile-nav a[href="#marathonMyEntries"]'));assert.equal(d.getElementById('marathonEntryDialog'),null);
+ const banner=d.getElementById('marathonInterest');assert.ok(d.getElementById('marathonArchive').contains(banner));assert.match(d.querySelector('#marathonThanks h2').textContent,/Thank you/);assert.match(banner.textContent,/29 NOVEMBER 2026/);assert.equal(d.querySelector('[data-marathon-open], #marathonSizeCharts'),null);assert.equal(d.querySelectorAll('[data-interest-open]').length,0);assert.equal(d.getElementById('marathonInterestDialog'),null);assert.ok(d.querySelector('.mobile-nav a[href="#marathonArchive"]'));assert.equal(d.getElementById('marathonEntryDialog'),null);
  w.close();
 });
 
@@ -50,4 +50,31 @@ test('Home prevents the native thank-you anchor jump and restores the main view'
  assert.equal(click.defaultPrevented,true);assert.equal(w.location.hash,'#home');
  assert.equal(d.body.dataset.view,'main');assert.equal(top,0);assert.equal(d.getElementById('navratriArchive').hidden,true);
  dom.window.close();
+});
+
+test('marathon archive handles nested links and opens the photo gallery only on request', t => {
+ const dom=page('#marathonRoute'),w=dom.window,d=w.document;
+ t.after(()=>w.close());
+ w.eval(['event-registration-model.js','event-ux.js','festival-experience.js','marathon-archive.js'].map(file=>fs.readFileSync(file,'utf8')).join('\n'));
+ d.dispatchEvent(new w.Event('DOMContentLoaded'));
+ assert.equal(d.body.dataset.view,'marathonArchive');
+ assert.equal(d.getElementById('marathonThanks').hidden,true);
+ assert.equal(d.querySelector('#marathonArchive .archive-switcher a[aria-current]').hash,'#marathonArchive');
+ const dialog=d.getElementById('marathonPhotosDialog'),frame=dialog.querySelector('iframe');
+ assert.equal(frame.hasAttribute('src'),false);
+ d.getElementById('openMarathonPhotos').click();
+ assert.equal(dialog.open,true);
+ assert.match(frame.src,/drive\.google\.com\/embeddedfolderview\?id=/);
+ dialog.close();
+ assert.equal(frame.hasAttribute('src'),false);
+ const players=d.querySelectorAll('#marathonVideo iframe');
+ assert.equal(players.length,1);
+ const video=new URL(players[0].src);
+ assert.equal(video.origin,'https://www.youtube-nocookie.com');
+ assert.equal(video.pathname,'/embed/JaDC38TFr8w');
+ assert.equal(video.searchParams.get('playlist'),'8z3DgoqAYqI');
+ assert.equal(d.getElementById('marathonVideoPlaceholder').hidden,true);
+ d.querySelector('.view-back[href="#home"]').click();
+ assert.equal(d.getElementById('marathonArchive').hidden,true);
+ assert.equal(d.getElementById('marathonThanks').hidden,false);
 });

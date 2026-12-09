@@ -15,7 +15,7 @@ test('More menu closes on outside clicks, navigation and Escape, preserving focu
  dom.window.close();
 });
 test('five mobile destinations have accessible names and decorative icons, without duplicated controls',()=>{
- const dom=page(),w=dom.window,d=w.document,links=[...d.querySelectorAll('.mobile-nav a')];assert.equal(links.length,5);assert.deepEqual(links.map(a=>a.getAttribute('href')),['#home','#marathonMyEntries','#navratriVideo','#accounts','#navratriArchive']);
+ const dom=page(),w=dom.window,d=w.document,links=[...d.querySelectorAll('.mobile-nav a')];assert.equal(links.length,5);assert.deepEqual(links.map(a=>a.getAttribute('href')),['#home','#marathonArchive','#navratriVideo','#accounts','#navratriArchive']);
  for(const link of links){assert.ok(link.textContent.trim());assert.equal(link.querySelectorAll('svg').length,1);assert.equal(link.querySelector('svg').getAttribute('aria-hidden'),'true');assert.ok(d.getElementById(link.hash.slice(1))||link.hash==='#navratriArchive');}
  w.eval(fs.readFileSync('community-theme.js','utf8'));assert.equal(d.querySelectorAll('.mobile-nav svg').length,5);dom.window.close();
 });

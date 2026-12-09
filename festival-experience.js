@@ -40,13 +40,13 @@ if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()
     if(priority){document.getElementById('priorityTitle').textContent=priority.title;document.getElementById('priorityBody').textContent=priority.body;const link=document.querySelector('#noticeBar a');link.href=priority.href||'#committeeUpdates';link.textContent=priority.action ? priority.action+' →' : 'View all notices →';}
   }
   renderAgenda();priorityNotice();setInterval(()=>{renderAgenda();priorityNotice();},60000);
-  const separate=new Set(['archive','navratriArchive','resident-businesses']);
+  const separate=new Set(['archive','navratriArchive','marathonArchive','resident-businesses']);
   const sections=[...document.querySelectorAll('main > section')];
   function route(scroll=true){
     const requested=location.hash.slice(1)||'home';
     const archived = new Set(['registration','schedule','aarti','wallpapers','sponsors','raasRangPreview']);
-    const inNavratri=document.getElementById(requested)?.closest('#navratriArchive');
-    const id=inNavratri?'navratriArchive':archived.has(requested)?'archive':requested;
+    const festivalArchive=document.getElementById(requested)?.closest('#navratriArchive, #marathonArchive');
+    const id=festivalArchive?festivalArchive.id:archived.has(requested)?'archive':requested;
     const selected=id==='mainContent'?(document.body.dataset.view||'main'):separate.has(id)?id:'main';
     document.body.dataset.view=selected;
     for(const section of sections)section.hidden=selected==='main'?separate.has(section.id):section.id!==selected;

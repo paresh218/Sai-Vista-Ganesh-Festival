@@ -126,5 +126,4 @@ window.SaiVistaContent.archivedUpdates.push(...[
 window.SaiVistaContent.navratriUpdates = window.SaiVistaContent.updates;
 window.SaiVistaContent.updates = [
  {date:"2026-10-20",category:"With gratitude",id:"navratri-thanks-2026",title:"Thank you for the overwhelming Navratri response!",body:"Heartfelt thanks to every resident, volunteer and coordinator for your enthusiasm, participation and support.",href:"#navratriArchive",action:"Visit Navratri 2026 Archival"},
- {date:"2026-11-25",category:"Marathon 2026",id:"marathon-race-day-entry-kit-2026",title:"No walk-in entries for the marathon",body:"Marathon participation is limited to registered participants. Race kits must be collected during the scheduled distribution window. Kits not collected during that window will not be available for collection at a later time.",href:"#marathonMyEntries",action:"Search marathon entries"}
 ];

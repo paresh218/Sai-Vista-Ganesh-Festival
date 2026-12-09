@@ -27,3 +27,11 @@ body[data-view="main"]:has(#home:not([hidden])) #noticeBar{display:none}
 .archive-switcher{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}.archive-switcher a{border:1px solid #cba7bf;border-radius:12px;padding:12px 16px;min-height:44px;box-sizing:border-box;font-size:.85rem;color:#641847;background:#fff;text-decoration:none}.archive-switcher a[aria-current]{background:#641847;color:white}.archive-switcher a:focus-visible{outline:3px solid #ad702d;outline-offset:3px}
 
 @media(max-width:900px){.mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+.marathon-archive-media {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin-block:1rem 2rem}
+.marathon-archive-media>section {min-width:0;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+#marathonPhotosDialog {box-sizing:border-box;width:min(62rem,96vw);max-width:none;max-height:94dvh;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
+#marathonPhotosDialog header {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+#marathonPhotosDialog::backdrop {background:rgb(0 0 0 / .65)}
+#marathonPhotosDialog iframe {display:block;width:100%;height:clamp(12rem,65dvh,44rem);margin-block:.75rem;border:0}
+#marathonVideo iframe {display:block;width:100%;aspect-ratio:16/9;border:0}
