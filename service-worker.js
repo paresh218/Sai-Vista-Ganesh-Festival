@@ -1,5 +1,5 @@
 if(typeof importScripts==='function')importScripts('private-video-worker.js?v=3');
-const CACHE_NAME = "sai-vista-ganpati-2026-v207";
+const CACHE_NAME = "sai-vista-ganpati-2026-v208";
 const APP_SHELL = [
   "./",
   "advertising-config.js?v=3",
@@ -27,7 +27,7 @@ const APP_SHELL = [
   "protected-gallery-cache.js?v=3",
   "protected-gallery.css?v=4",
   "community-season.js?v=6",
-  "marathon-archive.js?v=3",
+  "marathon-archive.js?v=4",
   "marathon-registration.css?v=8",
   "marathon-3d.css?v=2",
   "marathon-route.css?v=3",
@@ -41,7 +41,7 @@ const APP_SHELL = [
   "assets/vendor/motion-14.7.1.js",
   "assets/marathon-2026-hero.webp",
   "assets/sai-vista-marathon-2026.ics",
-  "community-season.css?v=8",
+  "community-season.css?v=9",
   "index.html",
   "community-theme.css?v=5",
   "community-theme.js?v=3",

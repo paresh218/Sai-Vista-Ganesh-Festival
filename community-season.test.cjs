@@ -96,3 +96,28 @@ test('marathon archive handles nested links and opens the photo gallery only on 
  assert.doesNotMatch(d.querySelector('.marathon-recap-film').textContent,/Part 2 follows Part 1 automatically/);
  assert.equal(d.getElementById('marathonVideoPlaceholder').hidden,true);
 });
+
+test('marathon photo popup resizes and steps through photos in the same frame', async t => {
+ const dom=page(),w=dom.window,d=w.document;
+ t.after(()=>dom.window.close());
+ w.SaiVistaMarathonConfig={endpoint:'https://example.org/photos'};
+ w.fetch=async()=>({json:async()=>({ok:true,photos:[{id:'first-photo',name:'First.jpg'},{id:'second-photo',name:'Second.jpg'}]})});
+ w.eval(fs.readFileSync('marathon-archive.js','utf8'));
+ const dialog=d.getElementById('marathonPhotosDialog'),frame=dialog.querySelector('iframe');
+ d.getElementById('openMarathonPhotos').click();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.match(frame.src,/first-photo\/preview$/);
+ d.getElementById('maximizeMarathonPhotos').click();
+ assert.equal(dialog.dataset.size,'maximized');
+ d.getElementById('nextMarathonPhoto').click();
+ assert.match(frame.src,/second-photo\/preview$/);
+ dialog.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowLeft',cancelable:true}));
+ assert.match(frame.src,/first-photo\/preview$/);
+ const minimize=d.getElementById('minimizeMarathonPhotos');
+ minimize.click();
+ assert.equal(dialog.dataset.size,'minimized');
+ minimize.click();
+ assert.equal(dialog.dataset.size,'');
+ dialog.close();
+ assert.equal(frame.hasAttribute('src'),false);
+});

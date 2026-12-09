@@ -56,3 +56,11 @@ body[data-view="main"]:has(#home:not([hidden])) #noticeBar{display:none}
 #marathonPhotosDialog::backdrop {background:rgb(0 0 0 / .65)}
 #marathonPhotosDialog iframe {display:block;width:100%;height:clamp(12rem,65dvh,44rem);margin-block:.75rem;border:0}
 #marathonVideo iframe {display:block;width:100%;aspect-ratio:16/9;border:0}
+
+.marathon-photo-controls {display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.marathon-photo-controls[hidden] {display:none}
+#marathonPhotoNavigation {justify-content:center;margin-block:.6rem}
+#marathonPhotosDialog header {flex-wrap:wrap}
+#marathonPhotosDialog[data-size="maximized"] {width:100vw;height:100dvh;max-height:none;margin:0;border-radius:0}
+#marathonPhotosDialog[data-size="maximized"] iframe {height:calc(100dvh - 13rem);min-height:10rem}
+#marathonPhotosDialog[data-size="minimized"] .marathon-photo-body {display:none}

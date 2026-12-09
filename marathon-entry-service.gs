@@ -21,6 +21,7 @@ function doPost(e){
     const raw=e&&e.parameter&&e.parameter.payload;
     if(!raw||raw.length>4210000)throw Error('Invalid entry request.');
     const data=JSON.parse(raw);
+    if(data.action==='marathon-public-photos') return marathonJson(marathonPublicPhotos());
     if(data.action==='marathon-public-lookup'){
       if(raw.length>512)throw Error('Invalid lookup request.');
       return marathonJson(marathonPublicLookup(data));
@@ -30,6 +31,18 @@ function doPost(e){
     if(data.action!=='marathon-entry')throw Error('Unknown entry action.');
     return marathonJson(marathonSaveEntry(data));
   }catch(error){console.error('Marathon entry rejected.');return marathonJson({ok:false,error:error.message});}
+}
+function marathonPublicPhotos(){
+  const folder=DriveApp.getFolderById('1SmNx6Qita0JcyYRi7RFemye9Mk7mZUSD');
+  const sharing=folder.getSharingAccess();
+  if(sharing!==DriveApp.Access.ANYONE && sharing!==DriveApp.Access.ANYONE_WITH_LINK) return {ok:false};
+  const files=folder.getFiles(), photos=[];
+  while(files.hasNext()){
+    const file=files.next();
+    if(file.getMimeType().startsWith('image/')) photos.push({id:file.getId(),name:file.getName()});
+  }
+  photos.sort((a,b)=>a.name.localeCompare(b.name));
+  return {ok:true,photos};
 }
 function marathonPublicLookup(data){
   if(Object.keys(data).some(key=>!['action','query'].includes(key))||typeof data.query!=='string'||data.query.length>24)throw Error('Invalid lookup request.');
