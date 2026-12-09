@@ -10,7 +10,10 @@
   const position = document.getElementById('marathonPhotoPosition');
   const minimize = document.getElementById('minimizeMarathonPhotos');
   const maximize = document.getElementById('maximizeMarathonPhotos');
-  let photos, current = 0, loading;
+  const thumbnails = document.getElementById('marathonPhotoThumbnails');
+  const status = document.getElementById('marathonPhotoStatus');
+  const backToThumbnails = document.getElementById('backToMarathonThumbnails');
+  let photos, current = 0, loading, gridSize = '', gridScroll = 0;
 
   function resize(mode) {
     gallery.dataset.size = mode;
@@ -23,6 +26,8 @@
   function showPhoto(index) {
     if (!photos?.[index]) return;
     current = index;
+    thumbnails.hidden = true;
+    frame.hidden = false;
     const item = photos[current];
     frame.src = 'https://drive.google.com/file/d/' + item.id + '/preview';
     frame.title = item.name;
@@ -32,15 +37,67 @@
     navigation.hidden = false;
   }
 
+  function showThumbnails(restoreFocus = false) {
+    frame.hidden = true;
+    frame.removeAttribute('src');
+    navigation.hidden = true;
+    status.hidden = true;
+    thumbnails.hidden = false;
+    if (!thumbnails.childElementCount) {
+      const tiles = document.createDocumentFragment();
+      photos.forEach((item, index) => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.dataset.photoIndex = index;
+        tile.setAttribute('aria-label', 'Open photo ' + (index + 1) + ': ' + item.name);
+        const image = document.createElement('img');
+        image.src = 'https://drive.google.com/thumbnail?id=' + item.id + '&sz=w320';
+        image.alt = '';
+        image.setAttribute('loading', 'lazy');
+        image.setAttribute('decoding', 'async');
+        image.addEventListener('error', () => {
+          image.remove();
+          tile.textContent = item.name;
+        });
+        tile.append(image);
+        tiles.append(tile);
+      });
+      thumbnails.append(tiles);
+    }
+    if (restoreFocus) {
+      resize(gridSize);
+      thumbnails.scrollTop = gridScroll;
+      thumbnails.children[current]?.focus({preventScroll: true});
+    }
+  }
+
+  thumbnails.addEventListener('click', event => {
+    const tile = event.target.closest('button[data-photo-index]');
+    if (!tile) return;
+    gridSize = gallery.dataset.size || '';
+    gridScroll = thumbnails.scrollTop;
+    showPhoto(Number(tile.dataset.photoIndex));
+    resize('maximized');
+    backToThumbnails.focus();
+  });
+  backToThumbnails.addEventListener('click', () => showThumbnails(true));
+
+  function showDriveGrid() {
+    status.hidden = true;
+    frame.hidden = false;
+    frame.src = 'https://drive.google.com/embeddedfolderview?id=' + folder + '#grid';
+  }
+
   open.addEventListener('click', async () => {
     gallery.showModal();
     if (photos?.length) {
-      showPhoto(current);
+      showThumbnails();
       return;
     }
-    frame.src = 'https://drive.google.com/embeddedfolderview?id=' + folder + '#grid';
     const endpoint = window.SaiVistaMarathonConfig?.endpoint;
-    if (!endpoint) return;
+    if (!endpoint) { showDriveGrid(); return; }
+    status.textContent = 'Loading marathon photos…';
+    status.hidden = false;
     if (!loading) {
       loading = fetch(endpoint, {
         method: 'POST',
@@ -48,12 +105,14 @@
         signal: AbortSignal.timeout(20000)
       }).then(response => response.json()).then(data => {
         if (data.ok && Array.isArray(data.photos)) {
-          photos = data.photos.filter(item => typeof item?.name === 'string' && /^[A-Za-z0-9_-]+$/.test(item.id));
+          photos = data.photos.filter(item => typeof item?.name === 'string' && typeof item.id === 'string' && /^[A-Za-z0-9_-]+$/.test(item.id));
         }
       }).catch(() => {}).finally(() => { loading = undefined; });
     }
     await loading;
-    if (gallery.open && photos?.length && navigation.hidden) showPhoto(current);
+    if (!gallery.open) return;
+    if (photos?.length) showThumbnails();
+    else showDriveGrid();
   });
   previous.addEventListener('click', () => showPhoto(current - 1));
   next.addEventListener('click', () => showPhoto(current + 1));
@@ -67,6 +126,9 @@
   gallery.addEventListener('close', () => {
     frame.removeAttribute('src');
     frame.title = 'Sai Vista Marathon photos';
+    frame.hidden = true;
+    thumbnails.hidden = true;
+    status.hidden = true;
     navigation.hidden = true;
     resize('');
     open.focus();
