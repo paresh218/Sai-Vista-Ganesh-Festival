@@ -80,28 +80,65 @@
   if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
   const player = document.createElement('iframe');
   player.title = 'Sai Vista Marathon 2026 video';
-  const params = new URLSearchParams({playsinline: '1'});
   const nextId = video.dataset.nextVideoId;
-  if (/^[A-Za-z0-9_-]{11}$/.test(nextId)) {
-    params.set('playlist', nextId);
-    const part2 = document.getElementById('playMarathonPart2');
-    part2.hidden = false;
-    part2.addEventListener('click', () => {
-      player.src = 'https://www.youtube-nocookie.com/embed/' + nextId + '?playsinline=1&autoplay=1';
-    });
-  }
-  player.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + params;
   const part1 = document.getElementById('playMarathonPart1');
-  part1.hidden = false;
-  part1.addEventListener('click', () => {
-    const firstPart = new URL('https://www.youtube-nocookie.com/embed/' + id + '?' + params);
-    firstPart.searchParams.set('autoplay', '1');
-    player.src = firstPart.href;
-  });
+  const part2 = document.getElementById('playMarathonPart2');
+  const fallback = document.getElementById('marathonVideoFallback');
+  const hasSecond = /^[A-Za-z0-9_-]{11}$/.test(nextId);
+  let selected = id, youtube, ready = false, started = false;
+
+  function videoUrl(videoId, autoplay = false) {
+    const params = new URLSearchParams({playsinline: '1', enablejsapi: '1', origin: location.origin});
+    if (autoplay) params.set('autoplay', '1');
+    return 'https://www.youtube-nocookie.com/embed/' + videoId + '?' + params;
+  }
+  function play(videoId) {
+    selected = videoId;
+    started = false;
+    fallback.hidden = true;
+    if (ready) youtube.loadVideoById(videoId);
+    else player.src = videoUrl(videoId, true);
+  }
+  function connectPlayer() {
+    youtube = new window.YT.Player(player, {events: {
+      onReady: () => { ready = true; },
+      onStateChange: event => {
+        if (event.data === window.YT.PlayerState.PLAYING) started = true;
+        if (event.data === window.YT.PlayerState.ENDED && started && selected === id && hasSecond) play(nextId);
+      },
+      onError: () => {
+        started = false;
+        fallback.href = 'https://www.youtube.com/watch?v=' + selected;
+        fallback.textContent = 'Open Part ' + (selected === id ? '1' : '2') + ' on YouTube';
+        fallback.hidden = false;
+      }
+    }});
+  }
+
+  player.src = videoUrl(id);
+  player.referrerPolicy = 'strict-origin-when-cross-origin';
   player.allow = 'autoplay';
   player.loading = 'lazy';
   player.allowFullscreen = true;
   video.append(player);
   video.hidden = false;
   document.getElementById('marathonVideoPlaceholder').hidden = true;
+  part1.hidden = false;
+  part1.addEventListener('click', () => play(id));
+  part2.hidden = !hasSecond;
+  if (hasSecond) part2.addEventListener('click', () => play(nextId));
+
+  if (window.YT?.Player) connectPlayer();
+  else {
+    const previousReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      previousReady?.();
+      connectPlayer();
+    };
+    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      document.head.append(script);
+    }
+  }
 })();

@@ -78,7 +78,7 @@ test('marathon archive handles nested links and opens the photo gallery only on 
  const video=new URL(players[0].src);
  assert.equal(video.origin,'https://www.youtube-nocookie.com');
  assert.equal(video.pathname,'/embed/JaDC38TFr8w');
- assert.equal(video.searchParams.get('playlist'),'8z3DgoqAYqI');
+ assert.equal(video.searchParams.has('playlist'),false);
  const part2=d.getElementById('playMarathonPart2');
  assert.equal(part2.hidden,false);
  part2.click();
@@ -92,7 +92,7 @@ test('marathon archive handles nested links and opens the photo gallery only on 
  assert.equal(d.querySelector('#marathonVideo iframe'),players[0]);
  const first=new URL(players[0].src);
  assert.equal(first.pathname,'/embed/JaDC38TFr8w');
- assert.equal(first.searchParams.get('playlist'),'8z3DgoqAYqI');
+ assert.equal(first.searchParams.has('playlist'),false);
  assert.doesNotMatch(d.querySelector('.marathon-recap-film').textContent,/Part 2 follows Part 1 automatically/);
  assert.equal(d.getElementById('marathonVideoPlaceholder').hidden,true);
 });
@@ -120,4 +120,28 @@ test('marathon photo popup resizes and steps through photos in the same frame', 
  assert.equal(dialog.dataset.size,'');
  dialog.close();
  assert.equal(frame.hasAttribute('src'),false);
+});
+
+test('a Part 1 playback error offers its direct link and only a completed play advances', t => {
+ const dom=page(),w=dom.window,d=w.document;
+ t.after(()=>w.close());
+ let callbacks;
+ const loaded=[];
+ w.YT={PlayerState:{ENDED:0,PLAYING:1},Player:function(_frame, options){
+   callbacks=options.events;
+   this.loadVideoById=id=>loaded.push(id);
+ }};
+ w.eval(fs.readFileSync('marathon-archive.js','utf8'));
+ callbacks.onReady();
+ callbacks.onError({data:150});
+ assert.deepEqual(loaded,[]);
+ const fallback=d.getElementById('marathonVideoFallback');
+ assert.equal(fallback.hidden,false);
+ assert.match(fallback.href,/JaDC38TFr8w/);
+ callbacks.onStateChange({data:0});
+ assert.deepEqual(loaded,[]);
+ callbacks.onStateChange({data:1});
+ callbacks.onStateChange({data:0});
+ assert.deepEqual(loaded,['8z3DgoqAYqI']);
+ assert.equal(fallback.hidden,true);
 });
