@@ -79,5 +79,12 @@ test('marathon archive handles nested links and opens the photo gallery only on 
  assert.equal(video.origin,'https://www.youtube-nocookie.com');
  assert.equal(video.pathname,'/embed/JaDC38TFr8w');
  assert.equal(video.searchParams.get('playlist'),'8z3DgoqAYqI');
+ const part2=d.getElementById('playMarathonPart2');
+ assert.equal(part2.hidden,false);
+ part2.click();
+ assert.equal(d.querySelector('#marathonVideo iframe'),players[0]);
+ const second=new URL(players[0].src);
+ assert.equal(second.pathname,'/embed/8z3DgoqAYqI');
+ assert.equal(second.searchParams.get('autoplay'),'1');
  assert.equal(d.getElementById('marathonVideoPlaceholder').hidden,true);
 });
